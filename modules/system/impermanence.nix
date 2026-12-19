@@ -3,11 +3,14 @@
   inputs,
   lib,
   pearlib,
+  utils,
   ...
 }:
 
 let
   cfg = config.pear.system.impermanence;
+  rootDevice = config.fileSystems."/".device;
+  rootDeviceUnit = "${utils.escapeSystemdPath rootDevice}.device";
 
   persistType = lib.types.submodule {
     freeformType = lib.types.attrsOf lib.types.anything;
@@ -104,46 +107,58 @@ in
     boot.initrd.systemd = {
       services.rollback = {
         description = "Rollback BTRFS root subvolume to a pristine state";
-        wantedBy = [ "initrd.target" ];
-
-        # LUKS/TPM process. If you have named your device mapper something other
-        # than 'enc', then @enc will have a different name. Adjust accordingly.
-        after = [ "systemd-cryptsetup@cryptroot.service" ];
-
-        # Before mounting the system root (/sysroot) during the early boot process
+        requiredBy = [ "sysroot.mount" ];
+        requires = [ rootDeviceUnit ];
+        after = [
+          rootDeviceUnit
+          "local-fs-pre.target"
+        ];
         before = [ "sysroot.mount" ];
 
-        unitConfig.DefaultDependencies = "no";
+        unitConfig.DefaultDependencies = false;
         serviceConfig.Type = "oneshot";
         script = ''
-          mkdir -p /mnt
+          mountpoint=/run/btrfs-root
+          root="$mountpoint/root"
+          archives="$mountpoint/old_roots"
+          mkdir -p "$mountpoint"
+          mount -o subvolid=5 ${lib.escapeShellArg rootDevice} "$mountpoint"
+          trap 'umount "$mountpoint"' EXIT
 
-          mount -o subvol=/ /dev/mapper/cryptroot /mnt
-
-          if [[ -e /mnt/root ]]; then
-              mkdir -p /mnt/old_roots
-              timestamp=$(date --date="@$(stat -c %Y /mnt/root)" "+%Y-%m-%-d_%H:%M:%S")
-              echo "Backing up existing root subvolume to /mnt/old_roots/$timestamp"
-              mv /mnt/root "/mnt/old_roots/$timestamp"
+          now=$(date +%s)
+          if [[ -e "$root" ]]; then
+              mkdir -p "$archives"
+              sequence=0
+              archive="$archives/root-$now-$sequence"
+              while [[ -e "$archive" || -L "$archive" ]]; do
+                  sequence=$((sequence + 1))
+                  archive="$archives/root-$now-$sequence"
+              done
+              echo "Archiving root subvolume at $archive"
+              mv -T --update=none-fail -- "$root" "$archive"
           fi
 
-          delete_subvolume_recursively() {
-              IFS=$'\n'
-              for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
-                  delete_subvolume_recursively "/mnt/$i"
-              done
+          cutoff=$((now - 30 * 24 * 60 * 60))
+          shopt -s nullglob
+          for archive in "$archives"/*; do
+              [[ -d "$archive" && ! -L "$archive" ]] || continue
+              name=''${archive##*/}
+              if [[ "$name" =~ ^root-([1-9][0-9]{0,17})-[0-9]+$ ]]; then
+                  archived_at=''${BASH_REMATCH[1]}
+              # Remove following elif after all legacy timestamped archives have been deleted
+              elif [[ "$name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{1,2}_[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]; then
+                  archived_at=$(stat -c %Y -- "$archive") || continue
+              else
+                  continue
+              fi
 
-              echo "Deleting subvolume $1"
-              btrfs subvolume delete "$1"
-          }
-
-          for i in $(find /mnt/old_roots/ -maxdepth 1 -mtime +30); do
-              delete_subvolume_recursively "$i"
+              if (( archived_at < cutoff )); then
+                  echo "Deleting archived root subvolume $archive"
+                  btrfs subvolume delete --recursive -- "$archive" || echo "Could not delete $archive" >&2
+              fi
           done
 
-          echo "Creating new root subvolume at /mnt/root"
-          btrfs subvolume create /mnt/root
-          umount /mnt
+          btrfs subvolume create "$root"
         '';
       };
     };
