@@ -59,9 +59,13 @@ in
 
     services.greetd = {
       enable = true;
-      settings.default_session = {
-        command = niriSession;
-        user = config.users.users.${config.pear.users.primaryUser}.name;
+      useTextGreeter = true;
+      settings = {
+        initial_session = {
+          command = niriSession;
+          user = config.users.users.${config.pear.users.primaryUser}.name;
+        };
+        default_session.command = "${config.services.greetd.package}/bin/agreety --cmd ${niriSession}";
       };
     };
 
