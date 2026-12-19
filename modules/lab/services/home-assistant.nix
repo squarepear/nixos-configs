@@ -60,7 +60,7 @@ in
             TZ = "America/Indianapolis";
             DBUS_SYSTEM_BUS_ADDRESS = "unix:path=/run/dbus/system_bus_socket";
           };
-          image = "ghcr.io/home-assistant/home-assistant:2026.11.0";
+          image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
           extraOptions = [
             "--network=host"
             "--cap-add=NET_ADMIN"
