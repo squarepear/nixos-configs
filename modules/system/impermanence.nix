@@ -76,6 +76,7 @@ in
     home-manager.users = pearlib.perUser (name: {
       home.persistence."/persist" = lib.mkMerge [
         {
+          hideMounts = true;
           directories = [
             "Downloads"
             "Music"
