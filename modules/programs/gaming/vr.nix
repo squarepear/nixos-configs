@@ -73,6 +73,24 @@ let
       "$tool" set-mcs-rates 0-9
     '';
   };
+
+  steamVrFrame = pkgs.writeShellApplication {
+    name = "steam-vr-frame";
+    runtimeInputs = [
+      pkgs.libnotify
+      pkgs.procps
+    ];
+    text = ''
+      if pgrep -u "$EUID" -x steam >/dev/null; then
+        notify-send --app-name="Steam VR (Frame)" --icon=steam \
+          "Steam is already running" "Exit Steam completely, then launch Steam VR (Frame) again."
+        exit 1
+      fi
+
+      export QT_QPA_PLATFORM=xcb
+      exec ${lib.getExe config.programs.steam.package} -pipewire -vrlinkforceenable -applaunch 250820
+    '';
+  };
 in
 {
   options.pear.programs.gaming.vr = {
@@ -123,6 +141,14 @@ in
     ];
 
     home-manager.users = pearlib.perUser (name: {
+      xdg.desktopEntries.steam-vr-frame = lib.mkIf config.programs.steam.enable {
+        name = "Steam VR (Frame)";
+        exec = lib.getExe steamVrFrame;
+        icon = "steam";
+        categories = [ "Game" ];
+        terminal = false;
+      };
+
       xdg.configFile."openxr/1/active_runtime.json" = {
         force = true;
         text = ''
