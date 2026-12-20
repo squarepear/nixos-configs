@@ -27,6 +27,7 @@ in
     pear.system.impermanence.users = pearlib.perUser (_: {
       persist.directories = [
         ".mozilla"
+        ".config/mozilla"
       ];
     });
   };
