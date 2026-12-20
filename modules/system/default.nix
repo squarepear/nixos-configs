@@ -12,6 +12,7 @@
     ./core.nix
     ./fonts.nix
     ./impermanence.nix
+    ./laptop.nix
     ./printing.nix
     ./secrets.nix
     ./secureboot.nix

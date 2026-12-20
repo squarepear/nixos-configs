@@ -25,6 +25,9 @@ in
   programs.niri.package = lib.mkForce niriWithFixedLibinput;
   home-manager.users = pearlib.perUser (_: {
     programs.niri.package = lib.mkForce niriWithFixedLibinput;
+    services.hypridle.settings.general.after_sleep_cmd = lib.mkForce (
+      "niri msg action power-off-monitors; ${lib.getExe' pkgs.coreutils "sleep"} 1; niri msg action power-on-monitors"
+    );
   });
 
   pear = {
@@ -34,6 +37,7 @@ in
 
     system.vendor.cpu = "intel";
     system.vendor.gpu = "amd";
+    system.laptop.enable = true;
 
     desktop = {
       environment = "niri";
@@ -41,9 +45,10 @@ in
       displays = [
         {
           output = "eDP-1";
-          width = 3840;
-          height = 2160;
+          width = 3072;
+          height = 1920;
           refreshRate = 60.0;
+          scale = 1.0;
           x = 0;
           y = 0;
           primary = true;
