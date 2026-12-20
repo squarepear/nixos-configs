@@ -1,6 +1,32 @@
-{ ... }:
-
 {
+  config,
+  lib,
+  pearlib,
+  pkgs,
+  ...
+}:
+
+let
+  # Remove once https://github.com/NixOS/nixpkgs/pull/603775 reaches unstable
+  libinput = pkgs.libinput.overrideAttrs {
+    version = "1.33.1";
+    src = pkgs.fetchFromGitLab {
+      domain = "gitlab.freedesktop.org";
+      owner = "libinput";
+      repo = "libinput";
+      tag = "1.33.1";
+      hash = "sha256-LwAxnx+/nnWavsEXnmYxHkxHukm/wvupmS5enK2ShaA=";
+    };
+  };
+  niri = if config.pear.desktop.niri.unstable then pkgs.niri-unstable else pkgs.niri-stable;
+  niriWithFixedLibinput = niri.override { inherit libinput; };
+in
+{
+  programs.niri.package = lib.mkForce niriWithFixedLibinput;
+  home-manager.users = pearlib.perUser (_: {
+    programs.niri.package = lib.mkForce niriWithFixedLibinput;
+  });
+
   pear = {
     system.bootvine.enable = true;
     system.secureboot.enable = true;
