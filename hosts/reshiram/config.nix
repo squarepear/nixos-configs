@@ -5,6 +5,7 @@
     programs.obs.enable = true;
     programs.gaming.vr.enable = true;
 
+    system.bootvine.enable = true;
     system.secureboot.enable = true;
     system.impermanence.enable = true;
 
