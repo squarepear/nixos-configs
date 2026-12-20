@@ -2,6 +2,7 @@
 
 {
   pear = {
+    system.bootvine.enable = true;
     system.secureboot.enable = true;
     system.impermanence.enable = true;
 

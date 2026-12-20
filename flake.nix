@@ -31,6 +31,8 @@
     impermanence.inputs.home-manager.follows = "home-manager";
     lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
     lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
+    bootvine.url = "git+https://codeberg.org/wvhulle/bootvine?ref=refs/tags/v0.5.0";
+    bootvine.inputs.nixpkgs.follows = "nixpkgs";
 
     # Homelab related modules and packages
     copyparty.url = "github:9001/copyparty";

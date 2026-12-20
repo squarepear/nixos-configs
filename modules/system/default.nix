@@ -8,6 +8,7 @@
 
     ./bluetooth.nix
     ./audio.nix
+    ./bootvine.nix
     ./core.nix
     ./fonts.nix
     ./impermanence.nix
