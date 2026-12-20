@@ -69,6 +69,10 @@ in
       flake = cfg.flakePath;
     };
 
+    environment.systemPackages = with pkgs; [
+      dix
+    ];
+
     system.autoUpgrade = {
       enable = true;
       flake = cfg.flakePath;
