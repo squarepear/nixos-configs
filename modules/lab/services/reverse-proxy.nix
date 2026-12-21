@@ -24,9 +24,12 @@ let
   # Build Traefik services from all declared proxy routes.
   services = lib.mapAttrs' (
     svcName: route:
+    let
+      address = if route.loopback then "127.0.0.1" else pearlib.ipForService svcName;
+    in
     lib.nameValuePair svcName {
       loadBalancer.servers = [
-        { url = "http://${pearlib.ipForService svcName}:${toString route.port}"; }
+        { url = "http://${address}:${toString route.port}"; }
       ];
     }
   ) labCfg.proxyRoutes;

@@ -55,4 +55,9 @@ in
     jeffrey
     hosts.uxie
   ];
+
+  "secrets/lab/romm-providers.age".publicKeys = [
+    jeffrey
+    hosts.uxie
+  ];
 }

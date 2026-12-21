@@ -26,6 +26,7 @@ in
     ./services/ntfy.nix
     ./services/prometheus.nix
     ./services/reverse-proxy.nix
+    ./services/romm.nix
     ./services/wyoming.nix
   ];
 
@@ -55,6 +56,11 @@ in
             port = lib.mkOption {
               type = lib.types.port;
               description = "Port the service listens on.";
+            };
+            loopback = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Whether the service listens on the reverse proxy host's loopback interface.";
             };
           };
         }

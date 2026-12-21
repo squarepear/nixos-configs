@@ -51,4 +51,13 @@
     environment.WLR_LIBINPUT_NO_DEVICES = "1";
   };
   systemd.services."cage-tty1".restartIfChanged = lib.mkForce true;
+
+  # User groups for ROM and media editing permissions
+  users.groups.rom-edit = { };
+  users.groups.media-edit = { };
+  users.users.jeffrey.extraGroups = [
+    "rom-edit"
+    "media-edit"
+  ];
+  users.users.romm.extraGroups = [ "rom-edit" ];
 }
