@@ -71,7 +71,7 @@ in
         autocd = true;
 
         dotDir = "${config.home-manager.users.${name}.xdg.configHome}/zsh";
-        history.path = "${config.home-manager.users.${name}.xdg.cacheHome}/.zsh_history";
+        history.path = "${config.home-manager.users.${name}.xdg.cacheHome}/zsh/history";
 
         shellAliases = {
           cat = lib.getExe pkgs.bat;
@@ -165,10 +165,10 @@ in
     });
 
     pear.system.impermanence.users = pearlib.perUser (name: {
-      persist.files = [
-        ".cache/.zsh_history"
+      persist.directories = [
+        ".cache/zsh"
+        ".local/share/zellij"
       ];
-      persist.directories = [ ".local/share/zellij" ];
     });
   };
 }
