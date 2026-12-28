@@ -38,6 +38,7 @@ in
     system.vendor.cpu = "intel";
     system.vendor.gpu = "amd";
     system.laptop.enable = true;
+    system.audio.enableEasyEffects = false;
 
     desktop = {
       environment = "niri";
