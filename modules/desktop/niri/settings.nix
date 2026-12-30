@@ -305,6 +305,7 @@ in
             "systemctl"
             "suspend"
           ];
+          "Mod+B".action.spawn = "wp-bat";
 
           # Window management
           "Mod+O".action.show-hotkey-overlay = [ ];

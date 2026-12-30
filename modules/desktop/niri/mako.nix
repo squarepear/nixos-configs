@@ -102,6 +102,23 @@ in
             format = "<b>%s</b>\\n%b";
           };
 
+          "app-name=batsignal" = {
+            layer = "overlay";
+            history = 0;
+            anchor = "top-center";
+            "group-by" = "app-name";
+            default-timeout = 4000;
+            format = "<b>%s</b>\\n%b";
+          };
+
+          "app-name=wp-bat" = {
+            layer = "overlay";
+            history = 0;
+            anchor = "top-center";
+            "group-by" = "app-name";
+            format = "<b>%s</b>\\n%b";
+          };
+
           "app-name=volume group-index=0" = {
             invisible = 0;
             default-timeout = 1000;

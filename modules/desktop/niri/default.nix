@@ -19,6 +19,7 @@ let
 in
 {
   imports = [
+    ./battery.nix
     ./hm-base.nix
     ./lock.nix
     ./mako.nix
