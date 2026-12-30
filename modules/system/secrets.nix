@@ -19,8 +19,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # System-wide gnome-keyring service (needed for PAM integration).
-    services.gnome.gnome-keyring.enable = true;
+    # System-wide oo7 Secret Service (replaces gnome-keyring).
+    services.oo7.enable = true;
+    services.gnome.gnome-keyring.enable = lib.mkForce false;
 
     home-manager.users = pearlib.perUser (_: {
       programs.gpg.enable = true;
@@ -32,14 +33,18 @@ in
         pinentry.package = if config.pear.desktop.enable then pkgs.pinentry-qt else pkgs.pinentry-curses;
       };
 
-      services.gnome-keyring.enable = true;
+      services.gnome-keyring.enable = lib.mkForce false;
     });
 
-    # Enable gpg + gnome-keyring PAM hooks for every declared user.
-    security.pam.services = pearlib.perUser (_: {
-      enableGnomeKeyring = true;
+    # Enable gpg + oo7 PAM hooks on the login stack.
+    security.pam.services.login = {
+      oo7.enable = true;
       gnupg.enable = true;
-    });
+    };
+
+    xdg.portal.config.niri = lib.mkIf config.pear.desktop.enable {
+      "org.freedesktop.impl.portal.Secret" = lib.mkForce [ "oo7-portal" ];
+    };
 
     pear.system.impermanence.users = pearlib.perUser (name: {
       persist.directories = [
