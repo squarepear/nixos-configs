@@ -24,11 +24,11 @@ in
   config = lib.mkIf cfg.enable {
     home-manager.users = pearlib.perUser (name: {
       home.packages = [
-        pkgs.godot_4_7
-        pkgs.gdscript-formatter
+        pkgs.godot_4_8
+        # pkgs.gdscript-formatter
         pkgs.blender
         pkgs.krita
-        pkgs.aseprite
+        # pkgs.aseprite
 
         # itch.io command-line tool for uploading game builds
         pkgs.butler
