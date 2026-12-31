@@ -48,8 +48,14 @@ in
 
     pear.system.impermanence.users = pearlib.perUser (name: {
       persist.directories = [
-        ".gnupg"
-        ".local/share/keyrings"
+        {
+          directory = ".gnupg";
+          mode = "0700";
+        }
+        {
+          directory = ".local/share/keyrings";
+          mode = "0700";
+        }
       ];
     });
   };

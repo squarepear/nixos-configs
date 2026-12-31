@@ -87,7 +87,10 @@ in
 
     pear.system.impermanence.users = pearlib.perUser (name: {
       persist.directories = [
-        ".ssh"
+        {
+          directory = ".ssh";
+          mode = "0700";
+        }
       ];
     });
   };

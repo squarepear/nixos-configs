@@ -67,7 +67,10 @@ in
           "/var/lib/bluetooth"
           "/var/lib/nixos"
           "/var/lib/systemd/coredump"
-          "/etc/NetworkManager/system-connections"
+          {
+            directory = "/etc/NetworkManager/system-connections";
+            mode = "0700";
+          }
         ];
         files = [
           "/etc/machine-id"

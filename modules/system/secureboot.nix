@@ -35,8 +35,15 @@ in
       pkiBundle = "/var/lib/sbctl";
     };
 
+    systemd.tmpfiles.rules = [
+      "d /var/lib/sbctl 0700 root root -"
+    ];
+
     pear.system.impermanence.persist.directories = [
-      "/var/lib/sbctl"
+      {
+        directory = "/var/lib/sbctl";
+        mode = "0700";
+      }
     ];
   };
 }

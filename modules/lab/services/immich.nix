@@ -18,6 +18,10 @@ in
       port = 2283;
     };
 
+    systemd.tmpfiles.rules = lib.mkIf cfg.enable [
+      "d /mnt/main-pool/homelab/immich/media 0700 immich immich -"
+    ];
+
     services.immich = lib.mkIf cfg.enable {
       enable = true;
 
